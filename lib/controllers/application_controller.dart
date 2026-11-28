@@ -17,18 +17,16 @@ class ApplicationController {
     static const int _maxCvSizeBytes = 10 * 1024 * 1024; // 10 MB
     
     ApplicationController({
-        required ApplicationDao applicationDao,
-        required JobDao jobDao,
-        required FileStorageService fileStorageService,
-    })  : _applicationDao = applicationDao,
-          _jobDao = jobDao,
-          _fileStorageService = fileStorageService;
+        required this._applicationDao,
+        required this._jobDao,
+        required this._fileStorageService,
+    });
 
     static const _jsonHeaders = {
         'content-type': 'application/json; charset=utf-8',
     };
 
-    /// POST /api/jobs/<id>/apply (pubblico, multipart/form-data)
+    /// `POST /api/jobs/<id>/apply` (pubblico)
     Future<Response> apply(Request request, String jobId) async {
         final job = await _jobDao.findById(jobId);
         if (job == null) {
@@ -132,7 +130,7 @@ class ApplicationController {
         );
     }
 
-    /// GET /api/company/jobs/<id>/applications (protetto)
+    /// `GET /api/company/jobs/<id>/applications` (protetto)
     Future<Response> listForJob(Request request, String jobId) async {
         final companyId = request.context['companyId'] as String;
         final job = await _jobDao.findById(jobId);
@@ -159,7 +157,7 @@ class ApplicationController {
         );
     }
 
-    /// GET /api/company/applications/<id>/cv (protetto)
+    /// `GET /api/company/applications/<id>/cv` (protetto)
     Future<Response> downloadCv(Request request, String applicationId) async {
         final companyId = request.context['companyId'] as String;
         final application = await _applicationDao.findById(applicationId);

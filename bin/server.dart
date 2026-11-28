@@ -4,6 +4,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 
+import 'package:annunci_server/services/discovery_service.dart';
 import 'package:annunci_server/controllers/application_controller.dart';
 import 'package:annunci_server/controllers/auth_controller.dart';
 import 'package:annunci_server/controllers/job_controller.dart';
@@ -39,6 +40,8 @@ Future<void> main(List<String> args) async {
   final jobController = JobController(
     jobDao: jobDao,
     companyDao: companyDao,
+    applicationDao: applicationDao,
+    fileStorageService: fileStorageService,
   );
   final applicationController = ApplicationController(
     applicationDao: applicationDao,
@@ -70,6 +73,11 @@ Future<void> main(List<String> args) async {
   router.get('/api/jobs/<id>', jobController.getById);
   router.post('/api/jobs', _protect(jobController.create, auth));
   router.get('/api/company/jobs', _protect(jobController.listCompanyJobs, auth));
+  router.delete(
+    '/api/company/jobs/<id>',
+    (Request req, String id) =>
+        _protect((r) => jobController.delete(r, id), auth)(req),
+  );
 
   // --- Rotte Candidature e CV ---
   router.post('/api/jobs/<id>/apply', applicationController.apply);
@@ -98,6 +106,13 @@ Future<void> main(List<String> args) async {
 
   print('Server avviato sulla porta ${server.port}');
   await _printLocalIps(server.port);
+
+  try {
+    await DiscoveryService().start(server.port);
+    print('Auto-discovery UDP attivo sulla porta ${DiscoveryService.discoveryPort}');
+  } catch (e) {
+    print('Avviso: auto-discovery UDP non avviato ($e). Il server HTTP resta attivo.');
+  }
 }
 
 Future<void> _printLocalIps(int port) async {

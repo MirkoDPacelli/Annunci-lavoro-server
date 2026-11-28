@@ -14,12 +14,10 @@ class AuthController {
     final Uuid _uuid = const Uuid();
 
     AuthController({
-        required CompanyDao companyDao,
-        required PasswordService passwordService,
-        required TokenService tokenService,
-    })  : _companyDao = companyDao,
-          _passwordService = passwordService,
-          _tokenService = tokenService;
+        required this._companyDao,
+        required this._passwordService,
+        required this._tokenService,
+    });
     
     static const _jsonHeaders = {
         'content-type': 'application/json; charset=utf-8',
